@@ -75,3 +75,17 @@ model RunItem {
   owner String @default("")
   state String @default("open")
 }
+
+model ShelfItem {
+  id        String   @id
+  kind      String
+  title     String
+  slug      String   @default("")
+  line      String   @default("")
+  body      String   @default("")
+  lane      String   @default("")
+  meta      String   @default("")
+  imagePath String   @default("")
+  imageAlt  String   @default("")
+  createdAt DateTime @default(now())
+}

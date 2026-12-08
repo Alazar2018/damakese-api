@@ -122,6 +122,45 @@ export class RunDto {
   state!: string;
 }
 
+const shelfKinds = ["work", "career", "news", "service"];
+
+export class ShelfDto {
+  @IsIn(shelfKinds)
+  kind!: string;
+
+  @IsString()
+  @MinLength(2)
+  title!: string;
+
+  @IsOptional()
+  @IsString()
+  slug?: string;
+
+  @IsOptional()
+  @IsString()
+  line?: string;
+
+  @IsOptional()
+  @IsString()
+  body?: string;
+
+  @IsOptional()
+  @IsString()
+  lane?: string;
+
+  @IsOptional()
+  @IsString()
+  meta?: string;
+
+  @IsOptional()
+  @IsString()
+  image?: string;
+
+  @IsOptional()
+  @IsString()
+  imageAlt?: string;
+}
+
 export class PhotoAltDto {
   @IsOptional()
   @IsString()

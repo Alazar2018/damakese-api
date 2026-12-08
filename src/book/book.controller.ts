@@ -4,6 +4,7 @@ import {
   Delete,
   Get,
   Param,
+  Query,
   Patch,
   Post,
   Res,
@@ -14,7 +15,7 @@ import {
 import type { Response } from "express";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { BookService } from "./book.service";
-import { BriefDto, ClientDto, DayDto, ImportDto, PhotoAltDto, RunDto } from "./shapes";
+import { BriefDto, ClientDto, DayDto, ImportDto, PhotoAltDto, RunDto, ShelfDto } from "./shapes";
 import { AuthGuard, CurrentUser, OwnerGuard, type SessionUser } from "../auth/session";
 
 @Controller()
@@ -122,6 +123,30 @@ export class BookController {
   @UseGuards(AuthGuard, OwnerGuard)
   removeRun(@Param("id") id: string) {
     return this.book.removeRun(id);
+  }
+
+  @Get("shelf")
+  shelf(@Query("kind") kind: string | undefined, @Res({ passthrough: true }) res: Response) {
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    return this.book.shelf(kind);
+  }
+
+  @Post("shelf")
+  @UseGuards(AuthGuard)
+  addShelf(@Body() body: ShelfDto) {
+    return this.book.addShelf(body);
+  }
+
+  @Patch("shelf/:id")
+  @UseGuards(AuthGuard)
+  saveShelf(@Param("id") id: string, @Body() body: ShelfDto) {
+    return this.book.saveShelf(id, body);
+  }
+
+  @Delete("shelf/:id")
+  @UseGuards(AuthGuard, OwnerGuard)
+  removeShelf(@Param("id") id: string) {
+    return this.book.removeShelf(id);
   }
 
   @Post("import")

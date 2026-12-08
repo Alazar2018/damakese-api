@@ -2,10 +2,10 @@ import { BadRequestException, Injectable, NotFoundException } from "@nestjs/comm
 import { randomUUID } from "crypto";
 import { mkdir, unlink, writeFile } from "fs/promises";
 import path from "path";
-import type { Brief, Client, Day, DayPhoto, RunItem } from "@prisma/client";
+import type { Brief, Client, Day, DayPhoto, RunItem, ShelfItem } from "@prisma/client";
 import { MailService } from "../mail.service";
 import { PrismaService } from "../prisma.service";
-import type { BriefDto, ClientDto, DayDto, ImportDto, RunDto } from "./shapes";
+import type { BriefDto, ClientDto, DayDto, ImportDto, RunDto, ShelfDto } from "./shapes";
 
 const photosDir = path.join(process.cwd(), "data", "photos");
 
@@ -33,6 +33,21 @@ function dayOut(row: Day & { photos?: DayPhoto[] }) {
     image: images[0]?.src ?? "",
     imageAlt: images[0]?.alt ?? "",
     images,
+  };
+}
+
+function shelfOut(row: ShelfItem) {
+  return {
+    id: row.id,
+    kind: row.kind,
+    title: row.title,
+    slug: row.slug,
+    line: row.line,
+    body: row.body,
+    lane: row.lane,
+    meta: row.meta,
+    image: row.imagePath,
+    imageAlt: row.imageAlt,
   };
 }
 
@@ -430,6 +445,61 @@ export class BookService {
       include: withPhotos,
     });
     return dayOut(row);
+  }
+
+  async shelf(kind?: string) {
+    const rows = await this.prisma.shelfItem.findMany({
+      where: kind ? { kind } : undefined,
+      orderBy: { createdAt: "desc" },
+    });
+    return { items: rows.map(shelfOut) };
+  }
+
+  async addShelf(input: ShelfDto) {
+    const title = input.title.trim();
+    const row = await this.prisma.shelfItem.create({
+      data: {
+        id: `sh-${randomUUID().slice(0, 8)}`,
+        kind: input.kind,
+        title,
+        slug: (input.slug || title).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48),
+        line: input.line?.trim() || "",
+        body: input.body?.trim() || "",
+        lane: input.lane?.trim() || "",
+        meta: input.meta?.trim() || "",
+        imagePath: input.image?.trim() || "",
+        imageAlt: input.imageAlt?.trim() || "",
+      },
+    });
+    return shelfOut(row);
+  }
+
+  async saveShelf(id: string, input: ShelfDto) {
+    const existing = await this.prisma.shelfItem.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException("That entry is not on the desk.");
+    const title = input.title.trim();
+    const row = await this.prisma.shelfItem.update({
+      where: { id },
+      data: {
+        kind: input.kind,
+        title,
+        slug: (input.slug || existing.slug || title).trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 48),
+        line: input.line?.trim() || "",
+        body: input.body?.trim() || "",
+        lane: input.lane?.trim() || "",
+        meta: input.meta?.trim() || "",
+        imagePath: input.image?.trim() || "",
+        imageAlt: input.imageAlt?.trim() || "",
+      },
+    });
+    return shelfOut(row);
+  }
+
+  async removeShelf(id: string) {
+    const existing = await this.prisma.shelfItem.findUnique({ where: { id } });
+    if (!existing) throw new NotFoundException("That entry is not on the desk.");
+    await this.prisma.shelfItem.delete({ where: { id } });
+    return { ok: true };
   }
 
   private async removeFile(url: string) {

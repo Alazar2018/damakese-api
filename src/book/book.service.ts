@@ -74,6 +74,7 @@ function clientOut(row: Client) {
     contact: row.contact,
     email: row.email,
     note: row.note,
+    image: row.imagePath,
   };
 }
 
@@ -266,9 +267,22 @@ export class BookService {
         contact: input.contact.trim(),
         email: input.email?.trim() || "",
         note: input.note?.trim() || "",
+        imagePath: input.image?.trim() || "",
       },
     });
     return clientOut(row);
+  }
+
+  async publicClients() {
+    const rows = await this.prisma.client.findMany({ orderBy: { organisation: "asc" } });
+    return {
+      clients: rows.map((row) => ({
+        id: row.id,
+        organisation: row.organisation,
+        note: row.note,
+        image: row.imagePath,
+      })),
+    };
   }
 
   async saveClient(id: string, input: ClientDto) {
@@ -281,6 +295,7 @@ export class BookService {
         contact: input.contact.trim(),
         email: input.email?.trim() || "",
         note: input.note?.trim() || "",
+        imagePath: input.image?.trim() || "",
       },
     });
     return clientOut(row);

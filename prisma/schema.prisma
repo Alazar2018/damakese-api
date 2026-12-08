@@ -64,6 +64,7 @@ model Client {
   contact      String
   email        String @default("")
   note         String @default("")
+  imagePath    String @default("")
 }
 
 model RunItem {

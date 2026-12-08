@@ -102,6 +102,10 @@ export class ClientDto {
   @IsOptional()
   @IsString()
   note?: string;
+
+  @IsOptional()
+  @IsString()
+  image?: string;
 }
 
 export class RunDto {

@@ -89,6 +89,12 @@ export class BookController {
     return this.book.removeBrief(id);
   }
 
+  @Get("clients")
+  clients(@Res({ passthrough: true }) res: Response) {
+    res.setHeader("Cache-Control", "public, max-age=60, stale-while-revalidate=300");
+    return this.book.publicClients();
+  }
+
   @Post("clients")
   @UseGuards(AuthGuard)
   addClient(@Body() body: ClientDto) {
